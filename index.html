@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>모바일 초대장 최종 프롬프트 생성기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fc;
+      --bg-2: #eef4ff;
+      --surface: #ffffff;
+      --surface-soft: #f9fbff;
+      --text: #171a20;
+      --muted: #5f6673;
+      --subtle: #8b93a1;
+      --line: #dfe5ef;
+      --line-strong: #c9d3e3;
+      --blue: #0a84ff;
+      --blue-strong: #006bea;
+      --blue-soft: #eaf3ff;
+      --mint: #1fa987;
+      --pink: #d7658b;
+      --yellow: #b88900;
+      --shadow: 0 18px 48px rgba(19, 41, 75, 0.11);
+      --radius: 8px;
+      --radius-sm: 6px;
+      --code-bg: #121722;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(234, 243, 255, 0.9) 0, rgba(246, 248, 252, 0.4) 420px),
+        var(--bg);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(145deg, #0a84ff, #6bb8ff);
+      box-shadow: 0 12px 26px rgba(10, 132, 255, 0.26);
+    }
+
+    .brand-mark svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(26px, 3.2vw, 40px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 520px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid rgba(201, 211, 227, 0.9);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 19px 20px 15px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(249, 251, 255, 0.88);
+    }
+
+    .panel-head h2 {
+      font-size: 19px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .panel-note {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .section-nav {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-chip {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      line-height: 1.25;
+      transition: background 0.16s, color 0.16s, border-color 0.16s;
+    }
+
+    .nav-chip:hover {
+      color: var(--blue-strong);
+      background: var(--blue-soft);
+      border-color: #cfe5ff;
+    }
+
+    .form {
+      padding: 0 20px 22px;
+    }
+
+    .block {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 80px;
+    }
+
+    .block:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .block-title h3 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .block-title p {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .step {
+      min-width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--blue-strong);
+      background: var(--blue-soft);
+      font-size: 12px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      color: #2c3440;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.14);
+      background: #fff;
+    }
+
+    .hint {
+      color: var(--subtle);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .choice {
+      position: relative;
+    }
+
+    .choice input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice span {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 8px;
+      color: var(--muted);
+      background: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+      transition: border-color 0.16s, color 0.16s, background 0.16s;
+    }
+
+    .choice input:checked + span {
+      color: var(--blue-strong);
+      border-color: #9dccff;
+      background: var(--blue-soft);
+    }
+
+    .asset-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .asset-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .asset-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .asset-title {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: #2c3440;
+      line-height: 1.4;
+    }
+
+    .asset-body {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .upload-zone {
+      display: grid;
+      gap: 8px;
+      border: 1px dashed #abc9ef;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: #f5f9ff;
+    }
+
+    .file-meta {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      color: #295072;
+      background: #e9f4ff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .file-meta.show {
+      display: flex;
+    }
+
+    .preview {
+      display: none;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #eef3fa;
+      object-fit: cover;
+    }
+
+    .preview.show {
+      display: block;
+    }
+
+    .inline-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: #364253;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .inline-check input {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      margin-top: 1px;
+      accent-color: var(--blue);
+      flex: 0 0 auto;
+    }
+
+    .music-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+      padding: 12px;
+    }
+
+    .audio-preview {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .audio-preview.show {
+      display: block;
+    }
+
+    .notice {
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      border: 1px solid #cfe5ff;
+      color: #28557d;
+      background: #f1f8ff;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .notice strong {
+      color: var(--blue-strong);
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mode-card {
+      position: relative;
+      display: block;
+    }
+
+    .mode-card input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mode-content {
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fff;
+      transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+    }
+
+    .mode-card input:checked + .mode-content {
+      border-color: #8fc7ff;
+      background: var(--blue-soft);
+      box-shadow: 0 12px 24px rgba(10, 132, 255, 0.12);
+    }
+
+    .mode-title {
+      color: #182235;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .mode-desc {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .simple-checks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .easy-summary {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      border: 1px solid #cfe5ff;
+      border-radius: var(--radius);
+      padding: 12px;
+      color: #27557f;
+      background: #f3f9ff;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    details.advanced {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.advanced > summary {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 13px 14px;
+      color: #273247;
+      background: var(--surface-soft);
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .advanced-inner {
+      padding: 0 14px 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding-top: 18px;
+    }
+
+    .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform 0.14s, box-shadow 0.14s, background 0.14s, border-color 0.14s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--blue);
+      box-shadow: 0 12px 22px rgba(10, 132, 255, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-strong);
+    }
+
+    .btn-secondary {
+      color: var(--blue-strong);
+      border-color: #bddbff;
+      background: var(--blue-soft);
+    }
+
+    .btn-ghost {
+      color: #334153;
+      border-color: var(--line-strong);
+      background: #fff;
+    }
+
+    .btn-danger {
+      color: #af3158;
+      border-color: #ffd0df;
+      background: #fff3f7;
+      box-shadow: none;
+    }
+
+    .output-panel {
+      position: sticky;
+      top: 18px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 16px 18px 0;
+      background: #fff;
+    }
+
+    .status-item {
+      min-height: 72px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+    }
+
+    .status-label {
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .status-value {
+      margin-top: 6px;
+      color: #253044;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    .output-body {
+      padding: 18px;
+      background: #fff;
+    }
+
+    .output-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .output-head h3 {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .output-head p {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .output-tabs {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .output-tab {
+      min-height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .output-tab.active {
+      color: var(--blue-strong);
+      border-color: #9dccff;
+      background: var(--blue-soft);
+    }
+
+    .generated {
+      width: 100%;
+      min-height: 430px;
+      border: 1px solid #242b3a;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      color: #f5f8ff;
+      background: var(--code-bg);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.62;
+      tab-size: 2;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 10;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: #fff;
+      background: #172033;
+      box-shadow: 0 16px 38px rgba(15, 24, 40, 0.24);
+      font-size: 14px;
+      font-weight: 800;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .output-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 18px 14px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .hero-actions {
+        justify-content: flex-start;
+      }
+
+      .section-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .form,
+      .output-body {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .grid-2,
+      .mini-grid,
+      .segmented,
+      .mode-cards,
+      .simple-checks,
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-head {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .generated {
+        min-height: 420px;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .brand {
+        align-items: flex-start;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+      }
+
+      .section-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .actions,
+      .hero-actions,
+      .output-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5v-15Zm2 0v15c0 .28.22.5.5.5h9a.5.5 0 0 0 .5-.5v-15a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5Zm3.2 13.25h3.6a.75.75 0 0 1 0 1.5h-3.6a.75.75 0 0 1 0-1.5Z"/></svg>
+        </div>
+        <div>
+          <h1>모바일 초대장 최종 프롬프트 생성기</h1>
+          <p class="lead">행사 정보, 이미지, 음악 업로드, 지도, 문구 메모를 모아 제작 AI에 그대로 넣을 최종 프롬프트를 만듭니다.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-secondary" type="button" id="copyPromptTop">
+          <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v12h2V3h12V1Zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2Zm0 16H8V7h11v14Z"/></svg>
+          최종 프롬프트 복사
+        </button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>5단계로 만들기</h2>
+            <p class="panel-note">목적을 고르고, 행사 정보와 자료만 넣으면 나머지는 자동으로 정리됩니다.</p>
+          </div>
+        </div>
+
+        <nav class="section-nav" aria-label="입력 섹션 바로가기">
+          <a class="nav-chip" href="#purpose">목적</a>
+          <a class="nav-chip" href="#basic">행사</a>
+          <a class="nav-chip" href="#assets">사진</a>
+          <a class="nav-chip" href="#music">음악</a>
+          <a class="nav-chip" href="#funnel">신청</a>
+          <a class="nav-chip" href="#location">지도</a>
+          <a class="nav-chip" href="#copy">문구</a>
+        </nav>
+
+        <form class="form" id="promptForm">
+          <section class="block" id="purpose">
+            <div class="block-title">
+              <div>
+                <h3>무엇을 만들까요?</h3>
+                <p>하나만 고르면 나머지 마케팅 구조는 자동으로 맞춰집니다.</p>
+              </div>
+              <span class="step">1</span>
+            </div>
+
+            <div class="mode-cards">
+              <label class="mode-card">
+                <input type="radio" name="simplePurpose" value="invite" checked>
+                <div class="mode-content">
+                  <strong class="mode-title">초대장만</strong>
+                  <span class="mode-desc">행사 안내, 사진, 음악, 오시는 길 중심으로 깔끔하게 만듭니다.</span>
+                </div>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="simplePurpose" value="apply">
+                <div class="mode-content">
+                  <strong class="mode-title">신청 받기</strong>
+                  <span class="mode-desc">초대장 아래로 자연스럽게 내려가며 참석 신청 폼으로 연결합니다.</span>
+                </div>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="simplePurpose" value="pay">
+                <div class="mode-content">
+                  <strong class="mode-title">결제 받기</strong>
+                  <span class="mode-desc">혜택과 신뢰를 보여준 뒤 결제 버튼으로 이어지는 퍼널을 만듭니다.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="easy-summary" id="easySummary">
+              선택한 목적에 맞춰 버튼 문구, 신청/결제 섹션, 하단 고정 CTA가 자동으로 구성됩니다.
+            </div>
+
+            <div class="field" style="margin-top:16px;">
+              <label>섹션 이동 방식</label>
+              <div class="mode-cards">
+                <label class="mode-card">
+                  <input type="radio" name="sectionFlow" value="아래로 스크롤">
+                  <div class="mode-content">
+                    <strong class="mode-title">아래로 스크롤</strong>
+                    <span class="mode-desc">가장 안정적인 모바일 초대장 흐름입니다.</span>
+                  </div>
+                </label>
+                <label class="mode-card">
+                  <input type="radio" name="sectionFlow" value="가로 카드 슬라이드 포함" checked>
+                  <div class="mode-content">
+                    <strong class="mode-title">가로 슬라이드</strong>
+                    <span class="mode-desc">사진, 영상, 혜택, FAQ를 옆으로 넘기게 합니다.</span>
+                  </div>
+                </label>
+                <label class="mode-card">
+                  <input type="radio" name="sectionFlow" value="단계형 퍼널">
+                  <div class="mode-content">
+                    <strong class="mode-title">단계형 퍼널</strong>
+                    <span class="mode-desc">다음 버튼을 눌러 신청/결제까지 진행합니다.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" id="basic">
+            <div class="block-title">
+              <div>
+                <h3>행사 기본 정보</h3>
+                <p>첫 화면과 상세 안내에 들어갈 핵심 정보입니다.</p>
+              </div>
+              <span class="step">2</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="eventType">행사 유형</label>
+                <select id="eventType" name="eventType">
+                  <option value="교회 행사" selected>교회 행사</option>
+                  <option value="원로목사 추대 및 담임목사 취임 감사예배">추대/취임 감사예배</option>
+                  <option value="결혼식">결혼식</option>
+                  <option value="돌잔치">돌잔치</option>
+                  <option value="장례/추모">장례/추모</option>
+                  <option value="세미나/강연">세미나/강연</option>
+                  <option value="기타 행사">기타 행사</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tone">문체</label>
+                <select id="tone" name="tone">
+                  <option value="경건하고 품격 있게" selected>경건하고 품격 있게</option>
+                  <option value="따뜻하고 우아하게">따뜻하고 우아하게</option>
+                  <option value="차분하고 절제되게">차분하고 절제되게</option>
+                  <option value="명료하고 전문적으로">명료하고 전문적으로</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="eventTitle">행사명</label>
+              <input id="eventTitle" name="eventTitle" placeholder="예: 원로 목사 추대 및 담임 목사 취임 감사예배">
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="eventDate">날짜</label>
+                <input id="eventDate" name="eventDate" placeholder="예: 2026년 5월 31일 주일">
+              </div>
+              <div class="field">
+                <label for="eventTime">시간</label>
+                <input id="eventTime" name="eventTime" placeholder="예: 오후 4시">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="venue">장소명</label>
+                <input id="venue" name="venue" placeholder="예: 평강교회 본당">
+              </div>
+              <div class="field">
+                <label for="host">주최/기관명</label>
+                <input id="host" name="host" placeholder="예: 기독교대한감리회 평강교회">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="address">주소</label>
+              <input id="address" name="address" placeholder="예: 인천광역시 부평구 산청로 44">
+            </div>
+
+            <div class="field">
+              <label>최종 산출물 방식</label>
+              <div class="segmented">
+                <label class="choice">
+                  <input type="radio" name="outputMode" value="single" checked>
+                  <span>단일 index.html</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="outputMode" value="assets">
+                  <span>index + assets</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="outputMode" value="netlify">
+                  <span>Netlify 배포용</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" id="people">
+            <div class="block-title">
+              <div>
+                <h3>인물과 연락처</h3>
+                <p>역할, 이름, 연락처를 자유롭게 기록합니다.</p>
+              </div>
+              <span class="step">3</span>
+            </div>
+
+            <div class="field">
+              <label for="peopleText">주요 인물</label>
+              <textarea id="peopleText" name="peopleText" placeholder="예:
+원로 목사 추대: 조기만 목사, 010-0000-0000
+담임 목사 취임: 김영준 목사, 010-0000-0000"></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="mainPhone">대표 문의 전화</label>
+                <input id="mainPhone" name="mainPhone" placeholder="예: 010-0000-0000">
+              </div>
+              <div class="field">
+                <label for="rsvp">참석/문의 안내</label>
+                <input id="rsvp" name="rsvp" placeholder="예: 참석 여부는 교회 사무실로 연락 바랍니다.">
+              </div>
+            </div>
+          </section>
+
+          <section class="block" id="copy">
+            <div class="block-title">
+              <div>
+                <h3>문구와 섹션 메모</h3>
+                <p>정확한 문구가 없어도 메모만 넣으면 제작 프롬프트가 초안 작성을 지시합니다.</p>
+              </div>
+              <span class="step">4</span>
+            </div>
+
+            <div class="field">
+              <label for="coverMemo">커버에 꼭 보일 내용</label>
+              <textarea id="coverMemo" name="coverMemo" placeholder="예: 행사명, 두 목사님 성함, 날짜와 장소를 가장 먼저 보이게 해줘."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="inviteMemo">모시는 글 메모</label>
+              <textarea id="inviteMemo" name="inviteMemo" placeholder="예: 지난 30년 헌신에 대한 감사, 새로운 담임목사 취임의 축복, 귀한 걸음 요청."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="programMemo">식순/상세 안내 메모</label>
+              <textarea id="programMemo" name="programMemo" placeholder="예: 예배 안내 카드는 날짜, 장소, 원로목사 추대, 담임목사 취임 순서로 구성."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="footerMemo">푸터/마무리 문구</label>
+              <input id="footerMemo" name="footerMemo" placeholder="예: 기독교대한감리회 평강교회">
+            </div>
+          </section>
+
+          <section class="block" id="funnel">
+            <div class="block-title">
+              <div>
+                <h3>신청/결제 연결</h3>
+                <p>필요한 것만 넣어주세요. 비워두면 초대장형으로 자동 처리됩니다.</p>
+              </div>
+              <span class="step">4</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="formAction">대표 신청 링크</label>
+                <input id="formAction" name="formAction" placeholder="예: Google Form, 카카오채널, 오픈채팅 링크">
+              </div>
+              <div class="field">
+                <label for="paymentLink">결제 링크</label>
+                <input id="paymentLink" name="paymentLink" placeholder="예: 결제창 URL, 없으면 비워두기">
+              </div>
+            </div>
+
+            <div class="notice">
+              <strong>마케팅 연결:</strong> 구글폼, 카카오톡, 유튜브, 결제창, 예약 페이지 같은 외부 링크를 아래에 추가하면 최종 페이지의 버튼과 카드에 반영됩니다.
+            </div>
+
+            <div class="asset-list" id="linkList"></div>
+
+            <div class="actions">
+              <button class="btn btn-secondary" type="button" id="addLink">
+                <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4v2H7a1.1 1.1 0 1 0 0 2.2h4v2H7A3.1 3.1 0 0 1 3.9 12Zm4.1 1h8v-2H8v2Zm5-4.1h4a1.1 1.1 0 1 1 0 2.2h-4v2h4a3.1 3.1 0 1 0 0-6.2h-4v2Z"/></svg>
+                외부 링크 추가
+              </button>
+            </div>
+
+            <details class="advanced">
+              <summary>영상 임베드 설정 열기</summary>
+              <div class="advanced-inner">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="videoTitle">영상 제목</label>
+                    <input id="videoTitle" name="videoTitle" placeholder="예: 초대 영상, 행사 소개 영상">
+                  </div>
+                  <div class="field">
+                    <label for="videoMode">영상 표시 방식</label>
+                    <select id="videoMode" name="videoMode">
+                      <option value="iframe 임베드" selected>iframe 임베드</option>
+                      <option value="썸네일 카드 + 새 탭 링크">썸네일 카드 + 새 탭 링크</option>
+                      <option value="버튼 링크만">버튼 링크만</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="videoUrl">영상 URL</label>
+                  <input id="videoUrl" name="videoUrl" placeholder="예: YouTube, Vimeo, mp4 URL">
+                </div>
+                <div class="field">
+                  <label for="videoMemo">영상 설명</label>
+                  <textarea id="videoMemo" name="videoMemo" placeholder="예: 신청 전에 분위기를 확인할 수 있도록 신청 CTA 직전에 배치."></textarea>
+                </div>
+              </div>
+            </details>
+
+            <div class="field">
+              <label for="offerText">왜 신청해야 하나요?</label>
+              <textarea id="offerText" name="offerText" placeholder="예: 좌석 준비와 안내를 위해 사전 신청을 부탁드립니다."></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="ctaText">버튼 문구</label>
+                <input id="ctaText" name="ctaText" placeholder="예: 참석 신청하기">
+              </div>
+              <div class="field">
+                <label for="formFields">받을 정보</label>
+                <input id="formFields" name="formFields" placeholder="예: 이름, 연락처, 참석 인원">
+              </div>
+            </div>
+
+            <details class="advanced">
+              <summary>고급 마케팅 설정 열기</summary>
+              <div class="advanced-inner">
+                <div class="field">
+                  <label>페이지 방향</label>
+                  <div class="segmented">
+                    <label class="choice">
+                      <input type="radio" name="pageStrategy" value="초대장 중심 + 부드러운 신청 CTA" checked>
+                      <span>초대장+신청</span>
+                    </label>
+                    <label class="choice">
+                      <input type="radio" name="pageStrategy" value="마케팅 퍼널 중심 + 강한 신청 CTA">
+                      <span>퍼널 중심</span>
+                    </label>
+                    <label class="choice">
+                      <input type="radio" name="pageStrategy" value="결제 전환 중심 + 가격/혜택 강조">
+                      <span>결제 중심</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="targetAudience">누가 보나요?</label>
+                    <input id="targetAudience" name="targetAudience" placeholder="예: 교회 성도, 세미나 참석 희망자">
+                  </div>
+                  <div class="field">
+                    <label for="conversionGoal">무엇을 하게 할까요?</label>
+                    <select id="conversionGoal" name="conversionGoal">
+                      <option value="참석 신청" selected>참석 신청</option>
+                      <option value="상담 신청">상담 신청</option>
+                      <option value="세미나 등록">세미나 등록</option>
+                      <option value="결제">결제</option>
+                      <option value="문의 전화">문의 전화</option>
+                      <option value="외부 링크 클릭">외부 링크 클릭</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="benefitsText">보여줄 장점</label>
+                  <textarea id="benefitsText" name="benefitsText" placeholder="예: 일정 확인, 오시는 길 확인, 사전 신청 완료"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="proofText">신뢰 요소</label>
+                  <textarea id="proofText" name="proofText" placeholder="예: 공식 초대, 주최 기관명, 행사 사진, 인사말"></textarea>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="secondaryCtaText">보조 버튼 문구</label>
+                    <input id="secondaryCtaText" name="secondaryCtaText" placeholder="예: 길찾기 보기">
+                  </div>
+                  <div class="field">
+                    <label for="urgencyText">마감/한정 안내</label>
+                    <input id="urgencyText" name="urgencyText" placeholder="예: 좌석 준비를 위해 사전 신청 권장">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="faqText">자주 묻는 질문</label>
+                  <textarea id="faqText" name="faqText" placeholder="예: 주차, 신청 없이 참석 가능 여부, 문의 방법"></textarea>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="block" id="location">
+            <div class="block-title">
+              <div>
+                <h3>지도와 교통</h3>
+                <p>지도 링크를 몰라도 주소와 기준 출발지만 넣으면 됩니다.</p>
+              </div>
+              <span class="step">5</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="startPoint">추천 출발지</label>
+                <input id="startPoint" name="startPoint" placeholder="예: 산곡역 2번 출구">
+              </div>
+              <div class="field">
+                <label for="walkInfo">도보/거리 정보</label>
+                <input id="walkInfo" name="walkInfo" placeholder="예: 도보 약 8분, 약 580m">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="parking">주차 안내</label>
+              <textarea id="parking" name="parking" placeholder="예: 교회 주차장이 협소하여 근처 세계로교회 주차장을 이용해 주세요."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="mapLinks">지도 링크 또는 특이사항</label>
+              <textarea id="mapLinks" name="mapLinks" placeholder="예: 카카오맵 링크, 구글맵 링크, 네이버지도 링크가 있으면 여기에 붙여넣기. 없으면 주소 기반으로 생성 지시."></textarea>
+            </div>
+          </section>
+
+          <section class="block" id="assets">
+            <div class="block-title">
+              <div>
+                <h3>이미지 링크/업로드</h3>
+                <p>링크는 그대로 쓰고, 업로드 이미지는 프롬프트 안에서 바로 쓸 자산 지시로 변환합니다.</p>
+              </div>
+              <span class="step">6</span>
+            </div>
+
+            <div class="notice">
+              <strong>운영 기준:</strong> 이미지 링크는 최종 HTML에서 그대로 사용합니다. 업로드 이미지는 기본적으로 <strong>data URI를 프롬프트에 포함</strong>해서 제작 AI가 바로 쓸 수 있게 합니다. 너무 큰 파일은 data URI를 끄고 assets 경로 방식으로 전환할 수 있습니다.
+            </div>
+
+            <div class="asset-list" id="imageList"></div>
+
+            <div class="actions">
+              <button class="btn btn-secondary" type="button" id="addImage">
+                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+                이미지 추가
+              </button>
+            </div>
+          </section>
+
+          <section class="block" id="music">
+            <div class="block-title">
+              <div>
+                <h3>음악 업로드</h3>
+                <p>음악은 링크가 아니라 업로드 파일 기준으로 프롬프트에 반영합니다.</p>
+              </div>
+              <span class="step">7</span>
+            </div>
+
+            <div class="music-card">
+              <div class="field">
+                <label for="musicFile">배경음악 파일</label>
+                <input id="musicFile" name="musicFile" type="file" accept="audio/*">
+                <p class="hint">mp3, m4a, wav 등을 선택할 수 있습니다. 최종 제작에는 mp3 또는 m4a가 가장 안정적입니다.</p>
+              </div>
+
+              <div class="file-meta" id="musicMeta"></div>
+              <audio class="audio-preview" id="audioPreview" controls></audio>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="musicBehavior">재생 방식</label>
+                  <select id="musicBehavior" name="musicBehavior">
+                  <option value="사용자 버튼 클릭 시 재생">버튼 클릭 시 재생</option>
+                  <option value="첫 터치/클릭 후 자동 재생 시도" selected>첫 터치 후 재생 시도</option>
+                    <option value="음악 버튼만 만들고 기본 정지">기본 정지</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="volume">기본 볼륨</label>
+                  <select id="volume" name="volume">
+                    <option value="0.5">0.5</option>
+                    <option value="0.65" selected>0.65</option>
+                    <option value="0.8">0.8</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="inline-check">
+                <input type="checkbox" id="includeAudioData" name="includeAudioData" checked>
+                <span>프롬프트에 음악 data URI 포함. 최종 프롬프트 하나만으로 만들려면 켜두는 것이 안전합니다. 파일이 너무 크면 프롬프트가 길어지므로 끄고 assets/bgm 경로 방식으로 전환하세요.</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="block" id="design">
+            <div class="block-title">
+              <div>
+                <h3>디자인 지시</h3>
+                <p>Samsung One UI의 밝고 정돈된 인상을 기본값으로 잡았습니다.</p>
+              </div>
+              <span class="step">8</span>
+            </div>
+
+            <div class="field">
+              <label for="designMemo">추가 디자인 요청</label>
+              <textarea id="designMemo" name="designMemo">Samsung One UI 밝은 모델의 느낌: 흰 배경, 아주 연한 블루 톤, 선명한 파란 액센트, 정돈된 카드, 충분한 여백, 모바일에서 또렷한 타이포그래피. 단 초대장 특유의 따뜻함을 잃지 않도록 꽃 장식이나 얇은 라인 장식을 절제해서 사용. 배경에는 아주 은은한 빛 입자, 꽃잎, 부드러운 흐름 같은 자연스러운 애니메이션을 넣되 본문 가독성을 방해하지 않게 처리.</textarea>
+            </div>
+          </section>
+        </form>
+      </aside>
+
+      <section class="panel output-panel">
+        <div class="panel-head">
+          <div>
+            <h2>생성 준비</h2>
+            <p class="panel-note">복사 버튼만 누르면 제작 AI에 넣을 최종 프롬프트가 준비됩니다.</p>
+          </div>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-label">이미지 자산</div>
+            <div class="status-value" id="imageStatus">0개</div>
+          </div>
+          <div class="status-item">
+            <div class="status-label">음악 자산</div>
+            <div class="status-value" id="musicStatus">미선택</div>
+          </div>
+          <div class="status-item">
+            <div class="status-label">생성 방식</div>
+            <div class="status-value" id="modeStatus">단일 index.html</div>
+          </div>
+          <div class="status-item">
+            <div class="status-label">전환 목표</div>
+            <div class="status-value" id="funnelStatus">참석 신청</div>
+          </div>
+        </div>
+
+        <div class="output-body">
+          <div class="output-head">
+            <div>
+              <h3 id="outputTitle">최종 프롬프트</h3>
+              <p id="outputDesc">제작 AI에게 넣을 본문입니다. 업로드 자산은 파일명과 사용 경로까지 함께 정리됩니다.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" id="copyPrompt">
+                <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v12h2V3h12V1Zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2Zm0 16H8V7h11v14Z"/></svg>
+                복사
+              </button>
+              <button class="btn btn-ghost" type="button" id="downloadPrompt">
+                <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg>
+                TXT 저장
+              </button>
+            </div>
+          </div>
+
+          <div class="output-tabs" aria-label="출력 전환">
+            <button class="output-tab active" type="button" data-view="prompt">최종 프롬프트</button>
+            <button class="output-tab" type="button" data-view="assets">자산 요약</button>
+            <button class="output-tab" type="button" data-view="checklist">검수 기준</button>
+          </div>
+
+          <textarea class="generated" id="generatedOutput" spellcheck="false"></textarea>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">복사했습니다.</div>
+
+  <template id="imageTemplate">
+    <article class="asset-card" data-image-card>
+      <div class="asset-head">
+        <div class="asset-title" data-title>이미지 자산</div>
+        <button class="btn btn-danger" type="button" data-remove>삭제</button>
+      </div>
+      <div class="asset-body">
+        <div class="mini-grid">
+          <div class="field">
+            <label>역할</label>
+            <select data-role>
+              <option value="cover">대표/커버</option>
+              <option value="place">장소/건물</option>
+              <option value="person">인물</option>
+              <option value="decoration">장식</option>
+              <option value="logo">로고/상징</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>방식</label>
+            <select data-source>
+              <option value="url">이미지 링크</option>
+              <option value="upload">이미지 업로드</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" data-url-wrap>
+          <label>이미지 URL</label>
+          <input data-url placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="upload-zone" data-upload-wrap hidden>
+          <div class="field">
+            <label>이미지 파일</label>
+            <input data-file type="file" accept="image/*">
+          </div>
+          <div class="file-meta" data-meta></div>
+          <img class="preview" data-preview alt="">
+          <label class="inline-check">
+            <input data-include type="checkbox" checked>
+            <span>프롬프트에 이미지 data URI 포함. 최종 프롬프트 하나만으로 만들려면 켜두는 것이 안전합니다. 큰 이미지는 프롬프트가 길어질 수 있습니다.</span>
+          </label>
+        </div>
+
+        <div class="mini-grid">
+          <div class="field">
+            <label>대체 텍스트</label>
+            <input data-alt placeholder="예: 예배가 열리는 교회 본당">
+          </div>
+          <div class="field">
+            <label>추천 파일명</label>
+            <input data-name placeholder="자동 생성됨">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>사용 메모</label>
+          <textarea data-note placeholder="예: 커버 배경으로 쓰고, 얼굴이 잘리지 않게 중앙보다 위쪽으로 배치."></textarea>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="linkTemplate">
+    <article class="asset-card" data-link-card>
+      <div class="asset-head">
+        <div class="asset-title" data-link-title>외부 링크</div>
+        <button class="btn btn-danger" type="button" data-link-remove>삭제</button>
+      </div>
+      <div class="asset-body">
+        <div class="mini-grid">
+          <div class="field">
+            <label>링크 종류</label>
+            <select data-link-type>
+              <option value="신청 폼">신청 폼</option>
+              <option value="카카오톡/오픈채팅">카카오톡/오픈채팅</option>
+              <option value="유튜브">유튜브</option>
+              <option value="결제창">결제창</option>
+              <option value="예약/상담">예약/상담</option>
+              <option value="지도/길찾기">지도/길찾기</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>버튼 문구</label>
+            <input data-link-label placeholder="예: 참석 신청하기">
+          </div>
+        </div>
+        <div class="field">
+          <label>URL</label>
+          <input data-link-url placeholder="https://forms.gle/...">
+        </div>
+        <div class="mini-grid">
+          <div class="field">
+            <label>배치 위치</label>
+            <select data-link-placement>
+              <option value="메인 CTA">메인 CTA</option>
+              <option value="하단 고정 CTA">하단 고정 CTA</option>
+              <option value="신청/결제 섹션">신청/결제 섹션</option>
+              <option value="영상/자료 섹션">영상/자료 섹션</option>
+              <option value="푸터">푸터</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>메모</label>
+            <input data-link-note placeholder="예: 새 탭으로 열기, 강조 버튼">
+          </div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const form = document.getElementById("promptForm");
+    const imageList = document.getElementById("imageList");
+    const imageTemplate = document.getElementById("imageTemplate");
+    const addImageButton = document.getElementById("addImage");
+    const linkList = document.getElementById("linkList");
+    const linkTemplate = document.getElementById("linkTemplate");
+    const addLinkButton = document.getElementById("addLink");
+    const generatedOutput = document.getElementById("generatedOutput");
+    const copyPrompt = document.getElementById("copyPrompt");
+    const copyPromptTop = document.getElementById("copyPromptTop");
+    const downloadPrompt = document.getElementById("downloadPrompt");
+    const toast = document.getElementById("toast");
+    const musicFile = document.getElementById("musicFile");
+    const musicMeta = document.getElementById("musicMeta");
+    const audioPreview = document.getElementById("audioPreview");
+    const includeAudioData = document.getElementById("includeAudioData");
+    const outputTabs = Array.from(document.querySelectorAll(".output-tab"));
+    const outputTitle = document.getElementById("outputTitle");
+    const outputDesc = document.getElementById("outputDesc");
+    let activeView = "prompt";
+    let imageCounter = 0;
+    let linkCounter = 0;
+    let musicData = null;
+
+    const roleLabel = {
+      cover: "대표/커버",
+      place: "장소/건물",
+      person: "인물",
+      decoration: "장식",
+      logo: "로고/상징"
+    };
+
+    const outputModeLabel = {
+      single: "단일 index.html",
+      assets: "index.html + assets",
+      netlify: "Netlify 배포용"
+    };
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0B";
+      const units = ["B", "KB", "MB", "GB"];
+      let size = bytes;
+      let unit = 0;
+      while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit += 1;
+      }
+      return `${size.toFixed(unit === 0 ? 0 : 1)}${units[unit]}`;
+    }
+
+    function cleanExt(name, fallback) {
+      const found = (name || "").split(".").pop();
+      if (!found || found === name) return fallback;
+      return found.toLowerCase().replace(/[^a-z0-9]/g, "") || fallback;
+    }
+
+    function assetName(role, index, fileName) {
+      const ext = cleanExt(fileName, role === "logo" || role === "decoration" ? "png" : "jpg");
+      return `assets/${role}-${index}.${ext}`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getFormValue(name) {
+      const data = new FormData(form);
+      return (data.get(name) || "").toString().trim();
+    }
+
+    function getOutputMode() {
+      const data = new FormData(form);
+      return data.get("outputMode") || "single";
+    }
+
+    function purposeDefaults(purpose) {
+      if (purpose === "pay") {
+        return {
+          strategy: "결제 전환 중심 + 가격/혜택 강조",
+          goal: "결제",
+          cta: "결제하고 신청하기",
+          secondary: "행사 정보 보기",
+          summary: "결제형으로 설정되었습니다. 결제 링크가 있으면 버튼으로 연결하고, 없으면 신청 중심으로 안전하게 처리합니다."
+        };
+      }
+      if (purpose === "apply") {
+        return {
+          strategy: "마케팅 퍼널 중심 + 강한 신청 CTA",
+          goal: "참석 신청",
+          cta: "참석 신청하기",
+          secondary: "오시는 길 보기",
+          summary: "신청형으로 설정되었습니다. 첫 화면, 섹션 끝, 하단 고정 버튼에서 신청으로 이어지게 만듭니다."
+        };
+      }
+      return {
+        strategy: "초대장 중심 + 부드러운 신청 CTA",
+        goal: "외부 링크 클릭",
+        cta: "자세히 보기",
+        secondary: "오시는 길 보기",
+        summary: "초대장형으로 설정되었습니다. 행사 안내와 오시는 길을 중심으로 깔끔하게 구성합니다."
+      };
+    }
+
+    function createImageCard(defaultRole = "cover") {
+      imageCounter += 1;
+      const fragment = imageTemplate.content.cloneNode(true);
+      const card = fragment.querySelector("[data-image-card]");
+      card.dataset.index = String(imageCounter);
+      const title = card.querySelector("[data-title]");
+      const role = card.querySelector("[data-role]");
+      const source = card.querySelector("[data-source]");
+      const urlWrap = card.querySelector("[data-url-wrap]");
+      const uploadWrap = card.querySelector("[data-upload-wrap]");
+      const fileInput = card.querySelector("[data-file]");
+      const meta = card.querySelector("[data-meta]");
+      const preview = card.querySelector("[data-preview]");
+      const nameInput = card.querySelector("[data-name]");
+      const removeButton = card.querySelector("[data-remove]");
+
+      role.value = defaultRole;
+      title.textContent = `${roleLabel[role.value]} 이미지`;
+      nameInput.placeholder = assetName(role.value, imageCounter, "");
+
+      role.addEventListener("change", () => {
+        title.textContent = `${roleLabel[role.value]} 이미지`;
+        if (!nameInput.value.trim()) nameInput.placeholder = assetName(role.value, card.dataset.index, fileInput.files[0]?.name || "");
+        render();
+      });
+
+      source.addEventListener("change", () => {
+        const upload = source.value === "upload";
+        uploadWrap.hidden = !upload;
+        urlWrap.hidden = upload;
+        render();
+      });
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files[0];
+        if (!file) {
+          meta.classList.remove("show");
+          preview.classList.remove("show");
+          preview.removeAttribute("src");
+          render();
+          return;
+        }
+        meta.textContent = `${file.name} · ${formatBytes(file.size)} · ${file.type || "image"}`;
+        meta.classList.add("show");
+        if (!nameInput.value.trim()) nameInput.placeholder = assetName(role.value, card.dataset.index, file.name);
+        const url = URL.createObjectURL(file);
+        preview.src = url;
+        preview.alt = file.name;
+        preview.classList.add("show");
+        await syncImageData(card);
+        render();
+      });
+
+      card.addEventListener("input", async (event) => {
+        if (event.target.matches("[data-include]")) await syncImageData(card);
+        render();
+      });
+
+      removeButton.addEventListener("click", () => {
+        card.remove();
+        render();
+      });
+
+      imageList.appendChild(fragment);
+    }
+
+    function createLinkCard(type = "신청 폼", label = "") {
+      linkCounter += 1;
+      const fragment = linkTemplate.content.cloneNode(true);
+      const card = fragment.querySelector("[data-link-card]");
+      const title = card.querySelector("[data-link-title]");
+      const typeSelect = card.querySelector("[data-link-type]");
+      const labelInput = card.querySelector("[data-link-label]");
+      const removeButton = card.querySelector("[data-link-remove]");
+
+      typeSelect.value = type;
+      labelInput.value = label;
+      title.textContent = `${type} 링크`;
+
+      typeSelect.addEventListener("change", () => {
+        title.textContent = `${typeSelect.value} 링크`;
+        if (!labelInput.value.trim()) {
+          labelInput.value = defaultLinkLabel(typeSelect.value);
+        }
+        render();
+      });
+
+      card.addEventListener("input", render);
+      card.addEventListener("change", render);
+      removeButton.addEventListener("click", () => {
+        card.remove();
+        render();
+      });
+
+      linkList.appendChild(fragment);
+    }
+
+    function defaultLinkLabel(type) {
+      if (type === "카카오톡/오픈채팅") return "카카오톡으로 문의하기";
+      if (type === "유튜브") return "영상 보기";
+      if (type === "결제창") return "결제하기";
+      if (type === "예약/상담") return "상담 예약하기";
+      if (type === "지도/길찾기") return "길찾기 열기";
+      if (type === "기타") return "링크 열기";
+      return "참석 신청하기";
+    }
+
+    async function syncImageData(card) {
+      const file = card.querySelector("[data-file]").files[0];
+      const include = card.querySelector("[data-include]").checked;
+      if (!file || !include) {
+        card.dataset.dataUri = "";
+        return;
+      }
+      card.dataset.dataUri = await readFileAsDataUrl(file);
+    }
+
+    async function syncAllImageData() {
+      const cards = Array.from(document.querySelectorAll("[data-image-card]"));
+      await Promise.all(cards.map(syncImageData));
+    }
+
+    async function syncMusicData() {
+      const file = musicFile.files[0];
+      if (!file) {
+        musicData = null;
+        musicMeta.classList.remove("show");
+        audioPreview.classList.remove("show");
+        audioPreview.removeAttribute("src");
+        return;
+      }
+      musicMeta.textContent = `${file.name} · ${formatBytes(file.size)} · ${file.type || "audio"}`;
+      musicMeta.classList.add("show");
+      audioPreview.src = URL.createObjectURL(file);
+      audioPreview.classList.add("show");
+      musicData = includeAudioData.checked ? await readFileAsDataUrl(file) : null;
+    }
+
+    function collectImages() {
+      return Array.from(document.querySelectorAll("[data-image-card]")).map((card, idx) => {
+        const role = card.querySelector("[data-role]").value;
+        const source = card.querySelector("[data-source]").value;
+        const file = card.querySelector("[data-file]").files[0] || null;
+        const manualName = card.querySelector("[data-name]").value.trim();
+        const suggestedName = manualName || assetName(role, idx + 1, file?.name || "");
+        return {
+          order: idx + 1,
+          role,
+          roleName: roleLabel[role],
+          source,
+          url: card.querySelector("[data-url]").value.trim(),
+          file,
+          assetPath: suggestedName,
+          alt: card.querySelector("[data-alt]").value.trim(),
+          note: card.querySelector("[data-note]").value.trim(),
+          includeData: card.querySelector("[data-include]").checked,
+          dataUri: card.dataset.dataUri || ""
+        };
+      });
+    }
+
+    function collectLinks() {
+      return Array.from(document.querySelectorAll("[data-link-card]")).map((card, idx) => ({
+        order: idx + 1,
+        type: card.querySelector("[data-link-type]").value,
+        label: card.querySelector("[data-link-label]").value.trim(),
+        url: card.querySelector("[data-link-url]").value.trim(),
+        placement: card.querySelector("[data-link-placement]").value,
+        note: card.querySelector("[data-link-note]").value.trim()
+      })).filter((link) => link.url || link.label || link.note);
+    }
+
+    function collectData() {
+      const data = new FormData(form);
+      const music = musicFile.files[0] || null;
+      const simplePurpose = data.get("simplePurpose") || "invite";
+      const purpose = purposeDefaults(simplePurpose);
+      return {
+        simplePurpose,
+        sectionFlow: getFormValue("sectionFlow"),
+        eventType: getFormValue("eventType"),
+        tone: getFormValue("tone"),
+        eventTitle: getFormValue("eventTitle"),
+        eventDate: getFormValue("eventDate"),
+        eventTime: getFormValue("eventTime"),
+        venue: getFormValue("venue"),
+        host: getFormValue("host"),
+        address: getFormValue("address"),
+        outputMode: data.get("outputMode") || "single",
+        peopleText: getFormValue("peopleText"),
+        mainPhone: getFormValue("mainPhone"),
+        rsvp: getFormValue("rsvp"),
+        coverMemo: getFormValue("coverMemo"),
+        inviteMemo: getFormValue("inviteMemo"),
+        programMemo: getFormValue("programMemo"),
+        footerMemo: getFormValue("footerMemo"),
+        pageStrategy: purpose.strategy,
+        targetAudience: getFormValue("targetAudience"),
+        conversionGoal: purpose.goal,
+        offerText: getFormValue("offerText"),
+        benefitsText: getFormValue("benefitsText"),
+        proofText: getFormValue("proofText"),
+        ctaText: getFormValue("ctaText") || purpose.cta,
+        secondaryCtaText: getFormValue("secondaryCtaText") || purpose.secondary,
+        formFields: getFormValue("formFields"),
+        formAction: getFormValue("formAction"),
+        paymentLink: getFormValue("paymentLink"),
+        videoTitle: getFormValue("videoTitle"),
+        videoUrl: getFormValue("videoUrl"),
+        videoMode: getFormValue("videoMode"),
+        videoMemo: getFormValue("videoMemo"),
+        urgencyText: getFormValue("urgencyText"),
+        faqText: getFormValue("faqText"),
+        startPoint: getFormValue("startPoint"),
+        walkInfo: getFormValue("walkInfo"),
+        parking: getFormValue("parking"),
+        mapLinks: getFormValue("mapLinks"),
+        designMemo: getFormValue("designMemo"),
+        music,
+        musicBehavior: getFormValue("musicBehavior"),
+        volume: getFormValue("volume"),
+        includeAudioData: includeAudioData.checked,
+        musicData
+      };
+    }
+
+    function line(label, value, fallback = "미입력") {
+      return `- ${label}: ${value || fallback}`;
+    }
+
+    function buildImagePrompt(images) {
+      if (!images.length) {
+        return `이미지 자산:
+- 제공된 이미지 없음.
+- CSS gradient, 얇은 라인, 부드러운 SVG 장식, 필요 시 꽃잎 canvas 애니메이션으로 대체해줘.
+- 실제 인물 이미지를 임의 생성하지 말고, 인물 사진이 없으면 이름 중심 카드로 처리해줘.`;
+      }
+
+      const rows = images.map((img) => {
+        const base = [
+          `이미지 ${img.order}`,
+          `- 역할: ${img.roleName}`,
+          `- 방식: ${img.source === "url" ? "이미지 URL" : "업로드 이미지"}`,
+          img.source === "url" ? `- URL: ${img.url || "미입력. URL이 없으면 장식 대체"}` : `- 업로드 파일: ${img.file ? `${img.file.name} (${formatBytes(img.file.size)}, ${img.file.type || "image"})` : "미선택"}`,
+          `- HTML에서 사용할 경로/이름: ${img.source === "upload" ? img.assetPath : "URL 그대로 사용"}`,
+          `- alt: ${img.alt || `${img.roleName} 이미지`}`,
+          `- 사용 메모: ${img.note || "역할에 맞게 자연스럽게 배치"}`
+        ];
+        if (img.source === "upload" && img.includeData) {
+          base.push(img.dataUri ? `- data URI: ${img.dataUri}` : "- data URI: 포함 요청됨. 아직 파일을 읽지 못했다면 사용자가 파일 선택을 다시 하도록 안내하고, 임시로 assets 경로를 사용");
+        }
+        return base.join("\n");
+      }).join("\n\n");
+
+      return `이미지 자산:
+${rows}
+
+이미지 처리 지시:
+- 이미지 URL은 그대로 사용해도 되지만, 외부 링크가 깨질 수 있으므로 alt와 장식 대체를 함께 준비해줘.
+- 업로드 이미지에 data URI가 제공된 경우에는 assets 경로를 찾지 말고 반드시 data URI를 img src 또는 CSS background-image에 직접 넣어줘.
+- 업로드 이미지에 data URI가 없을 때만 위 경로명으로 assets에 저장된 파일처럼 사용해줘.
+- 대표 이미지는 object-fit: cover, 적절한 object-position, 가독성 overlay를 적용해줘.
+- 화면 밖 이미지는 loading="lazy"를 적용해줘.
+- 이미지가 없거나 누락되면 레이아웃이 깨지지 않도록 CSS/SVG 장식으로 대체해줘.`;
+    }
+
+    function musicAssetPath(file) {
+      if (!file) return "";
+      const ext = cleanExt(file.name, "mp3");
+      return `assets/bgm.${ext}`;
+    }
+
+    function buildMusicPrompt(d) {
+      if (!d.music) {
+        return `음악 자산:
+- 배경음악 파일 없음.
+- 음악 버튼은 만들지 않아도 된다. 단, 사용자가 나중에 음악을 넣기 쉽게 주석으로 audio 구조를 짧게 남겨도 된다.`;
+      }
+
+      const lines = [
+        "음악 자산:",
+        `- 업로드 음악 파일: ${d.music.name} (${formatBytes(d.music.size)}, ${d.music.type || "audio"})`,
+        `- HTML에서 사용할 경로/이름: ${musicAssetPath(d.music)}`,
+        `- 재생 방식: ${d.musicBehavior}`,
+        `- 기본 볼륨: ${d.volume}`,
+        "- 음악은 링크가 아니라 업로드 파일 기준으로 처리해줘.",
+        "- 음악 data URI가 제공된 경우에는 assets 경로를 찾지 말고 반드시 audio src에 data URI를 직접 넣어줘.",
+        "- 음악 data URI가 없을 때만 위 assets/bgm 경로를 사용해줘.",
+        "- 모바일 브라우저는 소리 있는 자동재생을 막을 수 있으므로, 우측 상단 음악 버튼으로 재생/정지를 제어해줘.",
+        "- 첫 터치/클릭 후 play()를 재시도하는 안전 로직을 넣고, 실패해도 페이지가 깨지지 않게 해줘.",
+        "- audio에는 loop, preload=\"auto\", playsinline을 넣어줘.",
+        "- 저작권이 불명확한 음원이라는 문구는 화면에 넣지 말고, 코드 주석 또는 제작 안내에만 남겨줘."
+      ];
+      if (d.includeAudioData) {
+        lines.push(d.musicData ? `- 음악 data URI: ${d.musicData}` : "- 음악 data URI 포함 요청됨. 파일이 아직 읽히지 않았다면 사용자가 파일 선택을 다시 하도록 안내하고, 임시로 업로드 파일 경로를 사용해줘.");
+      }
+      return lines.join("\n");
+    }
+
+    function buildFunnelPrompt(d) {
+      const links = collectLinks();
+      const externalLinksText = links.length ? links.map((link) => [
+        `외부 링크 ${link.order}`,
+        `- 종류: ${link.type}`,
+        `- 버튼 문구: ${link.label || defaultLinkLabel(link.type)}`,
+        `- URL: ${link.url || "미입력. URL이 없으면 버튼을 만들지 말 것"}`,
+        `- 배치 위치: ${link.placement}`,
+        `- 메모: ${link.note || "새 탭으로 열기"}`
+      ].join("\n")).join("\n\n") : "- 외부 링크 없음. 신청/결제 목적이면 내부 데모 폼 또는 문의 전화 중심으로 구성";
+      return `마케팅 퍼널/전환 지시:
+- 섹션 이동 방식: ${d.sectionFlow || "가로 카드 슬라이드 포함"}
+- 페이지 방향: ${d.pageStrategy || "초대장 중심 + 부드러운 신청 CTA"}
+- 타깃 대상: ${d.targetAudience || "미입력. 행사 성격에 맞게 추정하되 과장하지 말 것"}
+- 전환 목표: ${d.conversionGoal || "참석 신청"}
+- 핵심 제안/참석 이유: ${d.offerText || "미입력. 행사 의미와 참석 이유를 짧고 설득력 있게 작성"}
+- 혜택/기대 효과: ${d.benefitsText || "미입력. 사용자가 얻는 정보, 감정적 가치, 행동 편의성을 중심으로 3개 작성"}
+- 신뢰 요소/사회적 증거: ${d.proofText || "미입력. 주최/기관명, 공식 초대, 사진, 인사말 등 제공된 정보 안에서만 구성"}
+- 주요 CTA 문구: ${d.ctaText || "참석 신청하기"}
+- 보조 CTA 문구: ${d.secondaryCtaText || "오시는 길 보기"}
+- 신청 폼 필드: ${d.formFields || "이름, 연락처, 참석 인원, 메모"}
+- 신청 폼/외부 링크: ${d.formAction || "미입력. HTML 내부 데모 폼을 만들고, 실제 제출은 연결 필요하다는 주석만 남김"}
+- 결제 링크: ${d.paymentLink || "미입력. 결제 섹션은 만들지 말고 신청 CTA 중심으로 구성"}
+- 마감/긴급성/한정 조건: ${d.urgencyText || "미입력. 과도한 압박 없이 부드럽게 사전 신청을 권장"}
+- FAQ/망설임 해소: ${d.faqText || "미입력. 주차, 신청 여부, 문의 방법 등 행사 정보 기반으로 3개 이하 작성"}
+- 영상 제목: ${d.videoTitle || "미입력"}
+- 영상 URL: ${d.videoUrl || "미입력"}
+- 영상 표시 방식: ${d.videoMode || "iframe 임베드"}
+- 영상 설명: ${d.videoMemo || "미입력. 영상이 있으면 신뢰 형성 또는 신청 CTA 직전에 배치"}
+
+외부 링크 목록:
+${externalLinksText}
+
+퍼널 설계 원칙:
+- 전체 흐름은 세로 스크롤을 기본으로 유지하고, 자료 탐색이 필요한 구간만 가로 카드 슬라이드로 구성해줘.
+- 섹션 이동 방식이 "아래로 스크롤"이면 모든 주요 섹션을 세로로 배치하고 가로 슬라이드는 최소화해줘.
+- 섹션 이동 방식이 "가로 카드 슬라이드 포함"이면 사진, 영상, 혜택, 신뢰 요소, FAQ를 horizontal scroll 카드 레일로 구성해줘.
+- 섹션 이동 방식이 "단계형 퍼널"이면 각 주요 섹션 하단에 다음 단계 버튼을 두고, 신청/결제까지 단계적으로 진행되게 해줘.
+- 단순 초대장처럼 정보만 나열하지 말고, 모바일 사용자가 섹션을 클릭/스크롤하며 자연스럽게 신청 또는 결제로 이동하도록 만들어줘.
+- 첫 화면에는 주요 CTA 버튼을 반드시 넣고, 버튼은 신청 폼 또는 결제 섹션으로 부드럽게 스크롤되게 해줘.
+- 하단에는 sticky CTA bar를 넣어 사용자가 어느 섹션에 있어도 신청/결제/문의 행동을 할 수 있게 해줘.
+- 섹션 흐름은 관심 유도 → 행사/제안 가치 → 신뢰 요소 → 상세 정보 → 오시는 길 → FAQ → 신청 폼/결제 CTA 순서로 구성해줘.
+- 각 섹션 끝에는 다음 행동 버튼을 넣어 "클릭 클릭 클릭"으로 아래 퍼널 단계로 진행되는 느낌을 만들어줘.
+- 신청 폼은 실제 submit 서버가 없으면 프론트엔드 데모 폼으로 구현하고, 제출 시 화면 안에서 성공 상태를 보여줘.
+- 결제 링크가 있으면 결제 CTA 버튼을 만들고 새 탭으로 열어줘. 결제 링크가 없으면 결제 UI를 억지로 만들지 말고 신청/문의 중심으로 처리해줘.
+- 외부 링크 목록에 URL이 있으면 반드시 실제 <a href="..."> 버튼이나 카드로 반영해줘.
+- 외부 링크는 target="_blank" rel="noopener"를 기본으로 적용해줘.
+- Google Form, 카카오톡/오픈채팅, 유튜브, 결제창, 예약 페이지는 각각 성격에 맞는 버튼 문구와 섹션에 배치해줘.
+- 메인 CTA로 지정된 외부 링크가 있으면 Hero의 가장 중요한 버튼에 연결해줘.
+- 하단 고정 CTA로 지정된 외부 링크가 있으면 sticky CTA bar에 연결해줘.
+- 유튜브 링크는 가능하면 영상/자료 섹션 카드로 보여주고, iframe 임베드는 링크 형식이 안전할 때만 사용해줘.
+- 영상 URL이 있으면 별도 영상 섹션을 만들고, YouTube/Vimeo는 가능한 경우 embed URL로 변환해 iframe으로 넣어줘.
+- 직접 mp4 URL이면 video 태그 controls로 보여줘.
+- 영상 iframe 또는 video는 모바일에서 16:9 비율을 유지하고 loading="lazy" 또는 preload 최적화를 적용해줘.
+- 영상 임베드가 불안정하면 썸네일 카드 + 새 탭 열기 버튼으로 대체해줘.
+- 마케팅 문구는 과장하지 말고, 행사 품격을 지키면서도 사용자가 왜 지금 신청해야 하는지 분명히 보여줘.
+- 종교/교회 행사는 상업적으로 보이지 않도록 "강매" 느낌을 피하고, 초대의 품격과 신청 편의성을 함께 살려줘.`;
+    }
+
+    function buildDesignPrompt(d) {
+      return `디자인 방향:
+- Samsung One UI 밝은 모델의 인상으로 만들어줘.
+- 기본 배경은 #F6F8FC 또는 #FFFFFF 계열, 강조색은 선명한 블루 #0A84FF 계열.
+- 연한 블루 표면, 깨끗한 흰 카드, 또렷한 텍스트, 충분한 여백을 사용해줘.
+- 단조로운 파란색 일변도는 피하고, 초대장 성격에 맞게 아주 절제된 꽃 장식, 얇은 라인, 따뜻한 보조색을 일부 섞어줘.
+- 카드 radius는 8px 안팎, 버튼은 터치하기 쉽게 최소 44px 이상.
+- 제목은 Noto Serif KR, 본문과 UI는 Noto Sans KR을 사용해줘.
+- 모바일 최대 너비는 480px, 중앙 정렬.
+- 360px 이하에서도 텍스트가 넘치지 않게 clamp(), responsive padding, 자연스러운 줄바꿈을 사용해줘.
+- 화면에 사용법 설명이나 과한 안내 문구를 넣지 말고, 초대장 자체가 바로 보이게 해줘.
+- 배경에는 자연스러운 애니메이션 레이어를 넣어줘. 예: 아주 느리게 흐르는 빛 입자, 작은 꽃잎, 부드러운 그라데이션 이동.
+- 배경 애니메이션은 position: fixed, pointer-events: none, 낮은 opacity, 콘텐츠보다 낮은 z-index로 처리하고 본문 가독성을 방해하지 않게 해줘.
+- prefers-reduced-motion 사용자는 애니메이션을 줄이거나 멈추도록 처리해줘.
+- 추가 요청: ${d.designMemo || "없음"}`;
+    }
+
+    function buildFinalPrompt() {
+      const d = collectData();
+      const images = collectImages();
+      const outputMode = outputModeLabel[d.outputMode] || "단일 index.html";
+
+      return `아래 정보와 자산을 바탕으로 모바일 초대장 웹사이트를 완성해줘.
+
+가장 중요한 목표:
+- 최종 결과는 바로 배포 가능한 모바일 초대장이어야 한다.
+- 사용자가 아래 프롬프트만 넣어도 제작 AI가 전체 HTML을 생성할 수 있도록, 누락된 문구는 자연스럽게 초안 작성해줘.
+- 단순 예시가 아니라 완성도 높은 index.html 전체 코드를 출력해줘.
+
+최종 산출물:
+- 방식: ${outputMode}
+- HTML, CSS, JavaScript를 한 파일에 포함해줘.
+- 외부 프레임워크는 사용하지 마.
+- Google Fonts 사용 가능.
+- 최종 답변에는 완성된 index.html 전체 코드를 제공해줘.
+- 업로드 자산이 있는 경우, data URI가 제공된 자산은 반드시 data URI를 직접 사용해줘. data URI가 없는 자산만 assets 경로를 사용해줘.
+
+행사 기본 정보:
+${line("행사 유형", d.eventType)}
+${line("행사명", d.eventTitle)}
+${line("날짜", d.eventDate)}
+${line("시간", d.eventTime)}
+${line("장소명", d.venue)}
+${line("주소", d.address)}
+${line("주최/기관명", d.host)}
+${line("문체", d.tone)}
+
+인물과 연락처:
+${d.peopleText || "- 주요 인물: 미입력. 행사 유형에 맞게 필요한 카드 구조만 잡아줘."}
+${line("대표 문의 전화", d.mainPhone)}
+${line("참석/문의 안내", d.rsvp)}
+
+문구와 섹션 메모:
+${line("커버에 꼭 보일 내용", d.coverMemo)}
+${line("모시는 글 메모", d.inviteMemo)}
+${line("식순/상세 안내 메모", d.programMemo)}
+${line("푸터/마무리 문구", d.footerMemo)}
+
+마케팅 퍼널과 전환:
+${line("섹션 이동 방식", d.sectionFlow)}
+${line("페이지 방향", d.pageStrategy)}
+${line("타깃 대상", d.targetAudience)}
+${line("전환 목표", d.conversionGoal)}
+${line("핵심 제안/참석 이유", d.offerText)}
+${line("혜택/기대 효과", d.benefitsText)}
+${line("신뢰 요소/사회적 증거", d.proofText)}
+${line("주요 CTA 문구", d.ctaText || "참석 신청하기")}
+${line("보조 CTA 문구", d.secondaryCtaText || "오시는 길 보기")}
+${line("신청 폼 필드", d.formFields)}
+${line("신청 폼/외부 링크", d.formAction)}
+${line("결제 링크", d.paymentLink)}
+${line("영상 제목", d.videoTitle)}
+${line("영상 URL", d.videoUrl)}
+${line("영상 표시 방식", d.videoMode)}
+${line("영상 설명", d.videoMemo)}
+${line("마감/긴급성/한정 조건", d.urgencyText)}
+${line("FAQ/망설임 해소", d.faqText)}
+
+외부 링크:
+${collectLinks().length ? collectLinks().map((link) => `- ${link.type} / ${link.label || defaultLinkLabel(link.type)} / ${link.placement}: ${link.url || "URL 미입력"}${link.note ? ` (${link.note})` : ""}`).join("\n") : "- 미입력"}
+
+지도와 교통:
+${line("추천 출발지", d.startPoint)}
+${line("도보/거리 정보", d.walkInfo)}
+${line("주차 안내", d.parking)}
+${line("지도 링크 또는 특이사항", d.mapLinks)}
+- 주소가 있으면 Google Maps iframe 검색 URL을 구성해줘.
+- 카카오맵/구글맵 길찾기 버튼을 만들되, 정확한 링크가 없으면 주소 기반 검색 링크로 안전하게 구성해줘.
+- iframe에는 loading="lazy"를 넣어줘.
+
+${buildImagePrompt(images)}
+
+${buildMusicPrompt(d)}
+
+${buildFunnelPrompt(d)}
+
+${buildDesignPrompt(d)}
+
+사이트 구조:
+0. Funnel Navigation
+- 첫 화면 안에 핵심 섹션으로 이동하는 버튼/칩을 배치
+- 주요 CTA는 신청/결제/문의 섹션으로 부드럽게 스크롤
+
+1. Cover / Hero
+- 행사명
+- 주요 인물 또는 핵심 정보 카드
+- 날짜, 시간, 장소
+- 대표 이미지 또는 장식 배경
+- 첫 CTA 버튼과 보조 CTA 버튼
+- 스크롤 안내 또는 다음 섹션 이동 버튼
+
+2. Value / Why Attend
+- 타깃 대상이 왜 참여해야 하는지 짧게 설득
+- 혜택/기대 효과 3개
+- 다음 단계 버튼
+
+3. Trust / Proof
+- 주최/기관, 인물, 사진, 공식 초대, 후기 등 신뢰 요소
+- 과장된 숫자나 가짜 후기는 만들지 않음
+
+4. Media / Video
+- 영상 URL이 있으면 영상 섹션을 구성
+- YouTube/Vimeo는 안전한 경우 iframe 임베드
+- mp4 URL은 video 태그 사용
+- 임베드가 어려우면 썸네일 카드와 외부 링크 버튼으로 대체
+
+5. Invitation Letter
+- 제목: 모시는 글
+- 행사 성격에 맞는 인사말
+- 위 메모를 바탕으로 정중한 초대 본문 작성
+- 주최자 서명
+
+6. Details
+- 날짜와 시간
+- 장소
+- 주요 인물/식순/연락처
+- tel 링크가 가능한 전화번호는 전화 버튼으로 처리
+
+7. Directions
+- 추천 경로
+- 지도 앱 버튼
+- Google Maps iframe
+- 주소
+- 주차 안내
+
+8. FAQ
+- 자주 묻는 질문
+- 주차, 신청, 문의, 결제 관련 망설임 해소
+
+9. 신청/결제 섹션
+- 신청 폼 또는 외부 신청 링크
+- 결제 링크가 있으면 결제 버튼
+- 제출 성공 상태 또는 안내 메시지
+- 개인정보를 과도하게 요구하지 않음
+
+10. Footer
+- 주최/기관명
+- 날짜와 시간
+- 짧고 품격 있는 마무리
+
+기능 요구:
+- 스크롤 reveal 애니메이션을 IntersectionObserver로 구현해줘.
+- 섹션 이동 방식 지시에 맞춰 세로 스크롤, 가로 카드 슬라이드, 단계형 퍼널 중 적절한 UX를 구현해줘.
+- 가로 카드 슬라이드는 overflow-x: auto, scroll-snap-type, 충분한 카드 너비, 모바일 터치 스크롤을 적용해줘.
+- 가로 슬라이드 안에 신청/결제 버튼을 숨기지 말고, 주요 CTA는 첫 화면과 sticky bar에도 반드시 노출해줘.
+- CTA 버튼 클릭 시 해당 섹션으로 부드럽게 이동하게 해줘.
+- 외부 링크 버튼은 실제 입력된 URL로 연결해줘. URL이 없는 버튼은 만들지 마.
+- 외부 링크는 target="_blank" rel="noopener"를 적용해 새 탭으로 열어줘.
+- 영상 URL이 있으면 영상 임베드 또는 영상 카드 섹션을 만들어줘.
+- sticky CTA bar를 구현해서 신청/결제/문의 행동이 항상 가능하게 해줘.
+- 신청 폼이 내부 데모 폼이면 submit 시 페이지 이동 없이 성공 메시지를 보여줘.
+- 배경에 은은하고 자연스러운 애니메이션을 넣어줘. 꽃잎, 빛 입자, 느린 그라데이션 흐름 중 디자인에 어울리는 방식으로 구현하되 과하지 않게 해줘.
+- 이미지와 음악이 없어도 레이아웃이 깨지지 않게 해줘.
+- 음악 파일이 있을 때만 음악 버튼과 audio 로직을 넣어줘.
+- 음악 data URI가 있으면 audio src에 data URI를 직접 넣고, assets/bgm 파일을 찾지 않게 해줘.
+- 업로드 이미지 data URI가 있으면 img src 또는 background-image에 data URI를 직접 넣고, assets 이미지를 찾지 않게 해줘.
+- 전화번호는 tel: 링크로 만들어줘.
+- 지도 버튼은 새 탭으로 열어줘.
+- 버튼과 링크에는 접근성 label/title을 적절히 넣어줘.
+
+최종 검수 기준:
+- 첫 화면에 행사명, 날짜, 장소가 명확히 보이는가?
+- 문구가 행사 성격과 문체에 맞는가?
+- 이미지 URL/업로드/data URI 처리 방식이 정확한가?
+- 업로드 이미지 data URI가 있으면 실제 HTML에 직접 반영됐는가?
+- 음악은 업로드 파일 기준으로 처리됐고, data URI가 있으면 audio src에 직접 반영됐는가?
+- 음악이 재생되지 않아도 사이트가 정상 작동하는가?
+- 배경 애니메이션이 자연스럽고 본문을 방해하지 않는가?
+- 첫 화면과 sticky bar에 CTA가 명확한가?
+- 섹션 이동 방식이 요청대로 반영됐는가?
+- 가로 슬라이드가 있다면 터치 스크롤과 scroll-snap이 자연스러운가?
+- 외부 링크가 입력된 경우 실제 href에 반영됐는가?
+- Google Form, 카카오톡, 유튜브, 결제창 링크가 각각 맞는 섹션/버튼으로 배치됐는가?
+- 영상 URL이 있으면 iframe/video/영상 카드 중 적절한 방식으로 반영됐는가?
+- 섹션별 버튼이 다음 퍼널 단계 또는 신청/결제 섹션으로 이동하는가?
+- 신청 폼 또는 결제 버튼이 실제 전환 지점으로 명확히 보이는가?
+- 결제 링크가 없을 때 가짜 결제창을 만들지 않았는가?
+- 480px 모바일 폭에 최적화됐는가?
+- 360px 이하 화면에서 텍스트가 넘치지 않는가?
+- 지도, 전화, 음악 버튼이 모바일에서 누르기 쉬운가?
+- 화면에 불필요한 설명 문구가 보이지 않는가?`;
+    }
+
+    function buildAssetSummary() {
+      const d = collectData();
+      const images = collectImages();
+      const imageRows = images.length ? images.map((img) => {
+        if (img.source === "url") {
+          return `- ${img.roleName}: URL ${img.url || "미입력"} / alt: ${img.alt || "미입력"}`;
+        }
+        return `- ${img.roleName}: ${img.file ? img.file.name : "파일 미선택"} -> ${img.assetPath} / data URI ${img.includeData ? "포함" : "미포함"} / alt: ${img.alt || "미입력"}`;
+      }).join("\n") : "- 이미지 없음";
+
+      const musicRow = d.music
+        ? `- 음악: ${d.music.name} -> ${musicAssetPath(d.music)} / data URI ${d.includeAudioData ? "포함" : "미포함"} / 재생: ${d.musicBehavior}`
+        : "- 음악 없음";
+      const links = collectLinks();
+      const linkRows = links.length ? links.map((link) => `- ${link.type}: ${link.label || defaultLinkLabel(link.type)} -> ${link.url || "URL 미입력"} / 위치: ${link.placement}`).join("\n") : "- 외부 링크 없음";
+
+      return `자산 요약
+
+이미지:
+${imageRows}
+
+음악:
+${musicRow}
+
+외부 링크:
+${linkRows}
+
+영상:
+${d.videoUrl ? `- ${d.videoTitle || "영상"}: ${d.videoUrl} / 방식: ${d.videoMode || "iframe 임베드"}` : "- 영상 없음"}
+
+주의:
+- 현재 기본값은 업로드 이미지와 음악을 data URI로 포함하는 방식입니다. 이 경우 최종 프롬프트만으로도 제작 AI가 실제 이미지와 음악을 HTML에 넣을 수 있습니다.
+- data URI를 끈 경우에는 최종 제작 AI에 이미지/음악 파일도 함께 첨부하거나 assets 경로에 맞춰 배치해야 합니다.
+- 음악 파일이 크면 data URI 때문에 프롬프트가 매우 길어질 수 있습니다. 이때는 data URI를 끄고 assets/bgm 경로 방식으로 작업하세요.`;
+    }
+
+    function buildChecklist() {
+      return `최종 제작 프롬프트 검수 기준
+
+콘텐츠:
+- 행사명, 날짜, 시간, 장소가 입력됐는가?
+- 주요 인물과 연락처가 충분한가?
+- 모시는 글에 들어갈 핵심 메모가 있는가?
+- 주차와 지도 안내가 있는가?
+
+마케팅 퍼널:
+- 페이지 방향, 타깃 대상, 전환 목표가 입력됐는가?
+- 섹션 이동 방식이 선택됐는가?
+- 영상 임베드가 필요하면 영상 URL과 표시 방식이 입력됐는가?
+- 구글폼, 카카오톡, 유튜브, 결제창 등 외부 링크가 필요한 만큼 입력됐는가?
+- 첫 화면 CTA와 sticky CTA가 생성되도록 지시됐는가?
+- 신청 폼 필드 또는 외부 신청 링크가 정리됐는가?
+- 결제 링크가 없을 때 가짜 결제창을 만들지 않도록 지시됐는가?
+- 섹션 흐름이 관심 → 가치 → 신뢰 → 상세 → FAQ → 신청/결제로 이어지는가?
+
+이미지:
+- 링크 이미지라면 URL이 실제 이미지 주소인가?
+- 업로드 이미지라면 data URI 포함이 켜져 있는가?
+- data URI를 끈 경우 파일명과 assets 경로가 명확한가?
+- alt와 사용 메모가 작성됐는가?
+
+음악:
+- 음악 파일을 업로드했는가?
+- 최종 프롬프트 하나만으로 만들려면 음악 data URI 포함이 켜져 있는가?
+- data URI를 끈 경우 파일 첨부 또는 assets/bgm 경로 배치를 정했는가?
+- 모바일 자동재생 제한을 고려한 버튼 재생 방식인가?
+- 저작권 사용 권한을 확인했는가?
+
+디자인:
+- Samsung One UI 밝은 모델처럼 흰 배경, 밝은 블루, 정돈된 패널로 지시됐는가?
+- 모바일 최대 너비 480px과 360px 대응 조건이 들어갔는가?
+- 자연스러운 배경 애니메이션이 과하지 않고 본문 뒤에서만 작동하도록 지시됐는가?
+- 초대장 화면에 불필요한 설명 문구가 들어가지 않도록 지시했는가?`;
+    }
+
+    function currentOutputText() {
+      if (activeView === "assets") return buildAssetSummary();
+      if (activeView === "checklist") return buildChecklist();
+      return buildFinalPrompt();
+    }
+
+    function updateStatuses() {
+      const images = collectImages();
+      const d = collectData();
+      const links = collectLinks();
+      const linked = images.filter((img) => img.source === "url" && img.url).length;
+      const uploaded = images.filter((img) => img.source === "upload" && img.file).length;
+      document.getElementById("imageStatus").textContent = `${images.length}개 (${linked} 링크, ${uploaded} 업로드)`;
+      document.getElementById("musicStatus").textContent = d.music ? `${d.music.name} (${formatBytes(d.music.size)})` : "미선택";
+      document.getElementById("modeStatus").textContent = outputModeLabel[d.outputMode] || "단일 index.html";
+      document.getElementById("funnelStatus").textContent = `${d.conversionGoal || "참석 신청"} · 링크 ${links.length}개`;
+      document.getElementById("easySummary").textContent = purposeDefaults(d.simplePurpose).summary;
+    }
+
+    function render() {
+      updateStatuses();
+      generatedOutput.value = currentOutputText();
+      if (activeView === "assets") {
+        outputTitle.textContent = "자산 요약";
+        outputDesc.textContent = "업로드 파일과 링크가 최종 프롬프트에서 어떻게 쓰이는지 확인합니다.";
+      } else if (activeView === "checklist") {
+        outputTitle.textContent = "검수 기준";
+        outputDesc.textContent = "프롬프트를 복사하기 전에 빠르게 확인할 기준입니다.";
+      } else {
+        outputTitle.textContent = "최종 프롬프트";
+        outputDesc.textContent = "제작 AI에게 넣을 본문입니다. 업로드 자산은 파일명과 사용 경로까지 함께 정리됩니다.";
+      }
+    }
+
+    async function refreshAndRender() {
+      await syncAllImageData();
+      await syncMusicData();
+      render();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        generatedOutput.focus();
+        generatedOutput.select();
+        document.execCommand("copy");
+      }
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    async function downloadText() {
+      await refreshAndRender();
+      const blob = new Blob([currentOutputText()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = activeView === "prompt" ? "mobile-invitation-final-prompt.txt" : `mobile-invitation-${activeView}.txt`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    form.addEventListener("input", render);
+    form.addEventListener("change", render);
+    addLinkButton.addEventListener("click", () => {
+      createLinkCard("신청 폼", "참석 신청하기");
+      render();
+    });
+    addImageButton.addEventListener("click", () => {
+      createImageCard(imageList.children.length === 0 ? "cover" : "place");
+      render();
+    });
+    musicFile.addEventListener("change", refreshAndRender);
+    includeAudioData.addEventListener("change", refreshAndRender);
+    copyPrompt.addEventListener("click", async () => {
+      await refreshAndRender();
+      copyText(currentOutputText());
+    });
+    copyPromptTop.addEventListener("click", async () => {
+      await refreshAndRender();
+      copyText(buildFinalPrompt());
+    });
+    downloadPrompt.addEventListener("click", downloadText);
+
+    outputTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        outputTabs.forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        activeView = tab.dataset.view;
+        render();
+      });
+    });
+
+    createImageCard("cover");
+    createImageCard("place");
+    createLinkCard("신청 폼", "참석 신청하기");
+    render();
+  </script>
+</body>
+</html>
